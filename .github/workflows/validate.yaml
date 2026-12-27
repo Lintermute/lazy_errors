@@ -248,10 +248,19 @@ jobs:
     - name: Install stable Rust toolchain
       uses: dtolnay/rust-toolchain@stable
 
-    - name: Install cargo-audit & cargo-upgrades
+    - name: Install cargo-audit
       uses: taiki-e/install-action@v2
       with:
-        tool: cargo-audit, cargo-upgrades
+        tool: cargo-audit
+
+    - name: Install cargo-upgrades
+      uses: taiki-e/install-action@v2
+      with:
+        tool: cargo-upgrades
+        # Without `native-tls`, `cargo upgrades` always fails.
+        features: native-tls
+        # The fallback from cargo-binstall does not have the feature enabled.
+        fallback: none
 
     - name: Check dependencies
       run: cargo xtask ci deps

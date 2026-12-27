@@ -518,7 +518,7 @@ where
     /// [`StashedErrors`]: crate::StashedErrors
     /// [`ok`]: Self::ok
     /// [`try2!`]: crate::try2!
-    pub fn ok(&mut self) -> StashedResult<(), I> {
+    pub fn ok<'a>(&'a mut self) -> StashedResult<'a, (), I> {
         match self {
             ErrorStash::Empty(_) => StashedResult::Ok(()),
             ErrorStash::WithErrors(errs) => StashedResult::Err(errs),

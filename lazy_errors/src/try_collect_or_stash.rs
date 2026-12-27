@@ -123,7 +123,10 @@ where
     ///
     /// [`ErrorStash::ok`]: crate::ErrorStash::ok
     /// [`try_map_or_stash`]: crate::TryMapOrStash::try_map_or_stash
-    fn try_collect_or_stash<C>(self, stash: &mut S) -> StashedResult<C, I>
+    fn try_collect_or_stash<'a, C>(
+        self,
+        stash: &'a mut S,
+    ) -> StashedResult<'a, C, I>
     where
         C: FromIterator<T>;
 }
@@ -142,7 +145,10 @@ where
     // If this method had a `#[track_caller]` annotation,
     // the backtrace would point to internals of the Rust standard library
     // instead of this file, making it even harder to understand.
-    fn try_collect_or_stash<C>(self, stash: &mut S) -> StashedResult<C, I>
+    fn try_collect_or_stash<'a, C>(
+        self,
+        stash: &'a mut S,
+    ) -> StashedResult<'a, C, I>
     where
         C: FromIterator<T>,
         Self: Sized,

@@ -154,11 +154,11 @@ where
     /// [`stash_err`]: crate::StashErr::stash_err
     /// [`try_collect_or_stash`]:
     /// crate::TryCollectOrStash::try_collect_or_stash
-    fn try_map_or_stash<F, U>(
+    fn try_map_or_stash<'a, F, U>(
         self,
         f: F,
-        stash: &mut S,
-    ) -> StashedResult<[U; N], I>
+        stash: &'a mut S,
+    ) -> StashedResult<'a, [U; N], I>
     where
         F: FnMut(T) -> Result<U, E>;
 }
@@ -174,11 +174,11 @@ where
     // Note that the `#[track_caller]` annotation on this method does not work
     // as long as `closure_track_caller` (#87417) is unstable.
     #[track_caller]
-    fn try_map_or_stash<F, U>(
+    fn try_map_or_stash<'a, F, U>(
         self,
         f: F,
-        stash: &mut S,
-    ) -> StashedResult<[U; N], I>
+        stash: &'a mut S,
+    ) -> StashedResult<'a, [U; N], I>
     where
         F: FnMut(T) -> Result<U, E>,
         Result<U, E>: OrStash<S, I, U>,
@@ -209,11 +209,11 @@ where
     // Note that the `#[track_caller]` annotation on this method does not work
     // as long as `closure_track_caller` (#87417) is unstable.
     #[track_caller]
-    fn try_map_or_stash<F, U>(
+    fn try_map_or_stash<'a, F, U>(
         self,
         f: F,
-        stash: &mut S,
-    ) -> StashedResult<[U; N], I>
+        stash: &'a mut S,
+    ) -> StashedResult<'a, [U; N], I>
     where
         F: FnMut(T) -> Result<U, E2>,
         Result<U, E2>: OrStash<S, I, U>,
@@ -274,10 +274,10 @@ where
         .collect()
 }
 
-fn vec_try_into_or_stash<T, S, I, const N: usize>(
+fn vec_try_into_or_stash<'a, T, S, I, const N: usize>(
     vec: Vec<T>,
-    stash: &mut S,
-) -> StashedResult<[T; N], I>
+    stash: &'a mut S,
+) -> StashedResult<'a, [T; N], I>
 where
     Result<[T; N], Error<I>>: OrStash<S, I, [T; N]>,
 {

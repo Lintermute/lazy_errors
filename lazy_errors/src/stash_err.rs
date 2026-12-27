@@ -88,7 +88,10 @@ where
     /// [`try_collect_or_stash`]:
     /// crate::TryCollectOrStash::try_collect_or_stash
     /// [`try_map_or_stash`]: crate::TryMapOrStash::try_map_or_stash
-    fn stash_err(self, stash: &mut S) -> StashErrIter<Self, T, E, S, I>
+    fn stash_err<'a>(
+        self,
+        stash: &'a mut S,
+    ) -> StashErrIter<'a, Self, T, E, S, I>
     where
         Self: Sized,
     {
@@ -146,12 +149,10 @@ where
         // the backtrace would point to internals of the Rust standard library
         // instead of this file, making it even harder to understand.
         loop {
-            match self.iter.next() {
-                Some(result) => match result.or_stash(self.stash) {
-                    StashedResult::Err(_) => continue,
-                    StashedResult::Ok(t) => return Some(t),
-                },
-                None => return None,
+            let result = self.iter.next()?;
+            match result.or_stash(self.stash) {
+                StashedResult::Err(_) => continue,
+                StashedResult::Ok(t) => return Some(t),
             };
         }
     }

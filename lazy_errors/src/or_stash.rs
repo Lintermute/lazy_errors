@@ -105,7 +105,7 @@ pub trait OrStash<S, I, T> {
     ///
     /// [`ErrorStash`]: crate::ErrorStash
     /// [`or_create_stash`]: crate::OrCreateStash::or_create_stash
-    fn or_stash(self, stash: &mut S) -> StashedResult<T, I>;
+    fn or_stash<'a>(self, stash: &'a mut S) -> StashedResult<'a, T, I>;
 }
 
 /// Similar to [`core::result::Result`], except that this type
@@ -146,7 +146,7 @@ where
     S: ErrorSink<E, I>,
 {
     #[track_caller]
-    fn or_stash(self, stash: &mut S) -> StashedResult<T, I> {
+    fn or_stash<'a>(self, stash: &'a mut S) -> StashedResult<'a, T, I> {
         match self {
             Ok(v) => StashedResult::Ok(v),
             Err(err) => StashedResult::Err(stash.stash(err)),
